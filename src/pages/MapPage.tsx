@@ -19,8 +19,13 @@ export function MapPage() {
 
   useEffect(() => {
     void (async () => {
-      await seedAiLogsIfEmpty()
-      setSeeded(true)
+      try {
+        await seedAiLogsIfEmpty()
+      } catch (e) {
+        console.warn('seedAiLogsIfEmpty:', e)
+      } finally {
+        setSeeded(true)
+      }
       await reload()
     })()
   }, [reload])
