@@ -93,9 +93,9 @@ export function NewLogPage() {
   }
 
   const handleCopyShareText = async () => {
-    if (!sharePlace) return
+    if (!sharePlace || !lastPostedLog) return
     try {
-      await copyShareText(sharePlace)
+      await copyShareText(sharePlace, lastPostedLog.mainComponent)
       setShareMessage('シェア文言をコピーしました')
     } catch {
       setShareMessage('コピーに失敗しました')
@@ -146,10 +146,10 @@ export function NewLogPage() {
             >
               {sharing ? '準備中…' : 'SNSでシェア（画像付き）'}
             </button>
-            {sharePlace && (
+            {sharePlace && lastPostedLog && (
               <a
                 className="btn share-log-btn"
-                href={buildXShareUrl(sharePlace)}
+                href={buildXShareUrl(sharePlace, lastPostedLog.mainComponent)}
                 target="_blank"
                 rel="noreferrer"
               >

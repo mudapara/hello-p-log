@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { JapanMap } from '../components/JapanMap'
 import { useLogs } from '../hooks/useLogs'
@@ -10,6 +11,7 @@ import {
 } from '../lib/constants'
 import { formatPlaceLabel } from '../lib/geocode'
 import { formatDateTime } from '../lib/geo'
+import { buildSiteXShareUrl, copySiteShareText } from '../lib/logShare'
 import './TopPage.css'
 
 const ENTRIES = [
@@ -23,8 +25,18 @@ const ENTRIES = [
 
 export function TopPage() {
   const { logs, loading, error } = useLogs()
+  const [shareMessage, setShareMessage] = useState<string | null>(null)
   const recent = logs.slice(0, 6)
   const userCount = logs.filter((log) => log.source === 'user').length
+
+  const handleCopySiteShare = async () => {
+    try {
+      await copySiteShareText()
+      setShareMessage('シェア文言をコピーしました')
+    } catch {
+      setShareMessage('コピーに失敗しました')
+    }
+  }
 
   return (
     <div className="top-page">
@@ -40,7 +52,19 @@ export function TopPage() {
         <div className="top-hero-actions">
           <Link to="/log/new" className="btn btn-primary">ログを残す</Link>
           <Link to="/map" className="btn">全国マップを見る</Link>
+          <a
+            className="btn"
+            href={buildSiteXShareUrl()}
+            target="_blank"
+            rel="noreferrer"
+          >
+            このサイトをXでシェア
+          </a>
+          <button type="button" className="btn" onClick={() => void handleCopySiteShare()}>
+            文言をコピー
+          </button>
         </div>
+        {shareMessage && <p className="top-share-message">{shareMessage}</p>}
       </section>
 
       <section className="top-live" aria-label="いまの地図">

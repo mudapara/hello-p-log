@@ -52,6 +52,12 @@
   margin-top: 1.5rem;
 }
 
+.top-share-message {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: #6d4c41;
+}
+
 .top-live {
   max-width: 720px;
   margin: 0 auto 2rem;

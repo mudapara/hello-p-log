@@ -4,6 +4,7 @@ import { TACTICS, METHANE_LEVEL_HINT, formatBustedCount, formatFartLocation, for
 import { formatPlaceLabel } from '../lib/geocode'
 import { getMethaneLevel } from '../lib/methaneConcentration'
 import { formatDateTime } from '../lib/geo'
+import { buildLogShareText, buildLogXShareUrl } from '../lib/logShare'
 import './LogDetailModal.css'
 
 interface Props {
@@ -13,10 +14,20 @@ interface Props {
 
 export function LogDetailModal({ log, onClose }: Props) {
   const [tacticHelp, setTacticHelp] = useState<string | null>(null)
+  const [shareMessage, setShareMessage] = useState<string | null>(null)
 
   const displayGender = log.hideGender ? '非公開' : (log.gender ?? '—')
   const displayAge = log.hideAge ? '非公開' : (log.ageDisplay ?? '—')
   const methaneLevel = getMethaneLevel(log)
+
+  const handleCopyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(buildLogShareText(log))
+      setShareMessage('シェア文言をコピーしました')
+    } catch {
+      setShareMessage('コピーに失敗しました')
+    }
+  }
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
@@ -154,6 +165,21 @@ export function LogDetailModal({ log, onClose }: Props) {
             </button>
           </div>
         )}
+
+        <div className="modal-share">
+          <a
+            className="btn btn-primary modal-share-btn"
+            href={buildLogXShareUrl(log)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Xでシェア
+          </a>
+          <button type="button" className="btn modal-share-btn" onClick={() => void handleCopyShare()}>
+            文言をコピー
+          </button>
+          {shareMessage && <p className="modal-share-message">{shareMessage}</p>}
+        </div>
       </div>
     </div>
   )

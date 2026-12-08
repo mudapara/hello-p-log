@@ -19,22 +19,60 @@ function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text
 }
 
-export const SHARE_HASHTAGS = ['Hello屁ログ', '屁ログ'] as const
+export const SHARE_HASHTAG = 'Hello屁ログ'
 
-export function buildLogPostShareText(placeLabel: string): string {
-  const tags = SHARE_HASHTAGS.map((tag) => `#${tag}`).join(' ')
-  return `Hello屁ログで${placeLabel}にログを残しました！\n世界地図を真っ黄色にしよう🟡\n${tags}\n${SITE_URL}`
-}
-
-export function buildXShareUrl(placeLabel: string): string {
-  const text = buildLogPostShareText(placeLabel)
+export function buildXIntentUrl(text: string): string {
   const url = new URL('https://twitter.com/intent/tweet')
   url.searchParams.set('text', text)
   return url.toString()
 }
 
-export async function copyShareText(placeLabel: string): Promise<void> {
-  await navigator.clipboard.writeText(buildLogPostShareText(placeLabel))
+/** 投稿ログ用のシェア文言（場所＋食べたもの） */
+export function buildLogPostShareText(
+  placeLabel: string,
+  food?: string | null,
+): string {
+  const foodPart = food?.trim() ? `${food.trim()}が効いた。` : ''
+  return `${placeLabel}で屁をこきました。${foodPart}\n世界地図を真っ黄色にしよう🟡\n#${SHARE_HASHTAG}\n${SITE_URL}/map`
+}
+
+export function buildLogShareText(
+  log: Pick<FartLog, 'mainComponent' | 'mapPrefecture' | 'mapCity' | 'latitude' | 'longitude'>,
+): string {
+  return buildLogPostShareText(formatPlaceLabel(log), log.mainComponent)
+}
+
+export function buildXShareUrl(
+  placeLabel: string,
+  food?: string | null,
+): string {
+  return buildXIntentUrl(buildLogPostShareText(placeLabel, food))
+}
+
+export function buildLogXShareUrl(
+  log: Pick<FartLog, 'mainComponent' | 'mapPrefecture' | 'mapCity' | 'latitude' | 'longitude'>,
+): string {
+  return buildXIntentUrl(buildLogShareText(log))
+}
+
+/** サイト自体のシェア文言（トップ用） */
+export function buildSiteShareText(): string {
+  return `おならをした場所を地図に残すサイト『${APP_NAME}』\n#${SHARE_HASHTAG}\n${SITE_URL}`
+}
+
+export function buildSiteXShareUrl(): string {
+  return buildXIntentUrl(buildSiteShareText())
+}
+
+export async function copyShareText(
+  placeLabel: string,
+  food?: string | null,
+): Promise<void> {
+  await navigator.clipboard.writeText(buildLogPostShareText(placeLabel, food))
+}
+
+export async function copySiteShareText(): Promise<void> {
+  await navigator.clipboard.writeText(buildSiteShareText())
 }
 
 export async function copySiteUrl(): Promise<void> {
@@ -119,8 +157,7 @@ export async function renderLogShareImage(log: FartLog): Promise<Blob> {
 }
 
 export async function shareLogPost(log: FartLog): Promise<'shared' | 'downloaded' | 'copied'> {
-  const placeLabel = formatPlaceLabel(log)
-  const text = buildLogPostShareText(placeLabel)
+  const text = buildLogShareText(log)
   const blob = await renderLogShareImage(log)
   const filename = `hello-p-log-${log.id.slice(0, 8)}.jpg`
 
