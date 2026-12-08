@@ -187,3 +187,40 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+.form-details {
+  border: 1px dashed #ffcc80;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem 1rem;
+  background: rgba(255, 253, 231, 0.55);
+}
+
+.form-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #e65100;
+  list-style: none;
+}
+
+.form-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.form-details > summary::after {
+  content: ' ?';
+  font-weight: 700;
+}
+
+.form-details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.form-details[open] > summary::after {
+  content: ' ?';
+}
+
+.form-details .fieldset,
+.form-details .field,
+.form-details .field-row {
+  margin-top: 0.85rem;
+}

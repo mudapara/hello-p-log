@@ -19,8 +19,26 @@ function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text
 }
 
+export const SHARE_HASHTAGS = ['Hello屁ログ', '屁ログ'] as const
+
 export function buildLogPostShareText(placeLabel: string): string {
-  return `Hello屁ログで${placeLabel}にログを残しました！\n世界地図を真っ黄色にしよう🟡\n${SITE_URL}`
+  const tags = SHARE_HASHTAGS.map((tag) => `#${tag}`).join(' ')
+  return `Hello屁ログで${placeLabel}にログを残しました！\n世界地図を真っ黄色にしよう🟡\n${tags}\n${SITE_URL}`
+}
+
+export function buildXShareUrl(placeLabel: string): string {
+  const text = buildLogPostShareText(placeLabel)
+  const url = new URL('https://twitter.com/intent/tweet')
+  url.searchParams.set('text', text)
+  return url.toString()
+}
+
+export async function copyShareText(placeLabel: string): Promise<void> {
+  await navigator.clipboard.writeText(buildLogPostShareText(placeLabel))
+}
+
+export async function copySiteUrl(): Promise<void> {
+  await navigator.clipboard.writeText(SITE_URL)
 }
 
 export async function renderLogShareImage(log: FartLog): Promise<Blob> {

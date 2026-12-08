@@ -448,207 +448,211 @@ export function UserLogForm({
         <p className="hint">GPSは高精度で取得します。手入力は市役所付近の概算位置です。</p>
       </fieldset>
 
-      <div className="field">
-        <label htmlFor="fartLocation">放屁場所 *</label>
-        <select
-          id="fartLocation"
-          value={fartLocation}
-          onChange={(e) => setFartLocation(e.target.value)}
-          required
-        >
-          {FART_LOCATION_OPTIONS.map((option) => (
-            <option key={option} value={option}>{option}</option>
-          ))}
-        </select>
-        {fartLocation === 'その他' && (
-          <input
-            className="fart-location-other"
-            value={fartLocationOther}
-            onChange={(e) => setFartLocationOther(e.target.value)}
-            placeholder="場所を自由記述（例: 映画館、図書館）"
-            required
-          />
-        )}
-        <p className="hint">公共の場でのおならを推奨するものではありません。記録用の選択です。</p>
-      </div>
+      <details className="form-details">
+        <summary>詳細を書く（任意）</summary>
+        <p className="hint">匂い・音・バレ度などは書かなくても投稿できます。空欄は初期値のまま保存されます。</p>
 
-      <fieldset className="fieldset">
-        <legend>実体</legend>
-        <label className="radio">
-          <input type="radio" checked={entityType === 'human'} onChange={() => setEntityType('human')} />
-          人間
-        </label>
-        <label className="radio">
-          <input type="radio" checked={entityType === 'animal'} onChange={() => setEntityType('animal')} />
-          動物・虫
-        </label>
-        {entityType === 'animal' && (
-          <>
+        <div className="field">
+          <label htmlFor="fartLocation">放屁場所</label>
+          <select
+            id="fartLocation"
+            value={fartLocation}
+            onChange={(e) => setFartLocation(e.target.value)}
+          >
+            {FART_LOCATION_OPTIONS.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+          {fartLocation === 'その他' && (
             <input
-              placeholder="種類（例: リス）"
-              value={animalSpecies}
-              onChange={(e) => setAnimalSpecies(e.target.value)}
+              className="fart-location-other"
+              value={fartLocationOther}
+              onChange={(e) => setFartLocationOther(e.target.value)}
+              placeholder="場所を自由記述（例: 映画館、図書館）"
+              required
             />
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={observedConfirmed}
-                onChange={(e) => setObservedConfirmed(e.target.checked)}
-              />
-              確認した（目撃・確認済み）
-            </label>
-          </>
-        )}
-      </fieldset>
+          )}
+          <p className="hint">公共の場でのおならを推奨するものではありません。記録用の選択です。</p>
+        </div>
 
-      {entityType === 'human' && (
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="gender">性別（任意）</label>
-            <select id="gender" value={gender} onChange={(e) => setGender(e.target.value)} disabled={hideGender}>
-              <option value="">未入力</option>
-              <option value="男">男</option>
-              <option value="女">女</option>
-              <option value="その他">その他</option>
-            </select>
-            <label className="checkbox">
-              <input type="checkbox" checked={hideGender} onChange={(e) => setHideGender(e.target.checked)} />
-              非表示
-            </label>
+        <fieldset className="fieldset">
+          <legend>実体</legend>
+          <label className="radio">
+            <input type="radio" checked={entityType === 'human'} onChange={() => setEntityType('human')} />
+            人間
+          </label>
+          <label className="radio">
+            <input type="radio" checked={entityType === 'animal'} onChange={() => setEntityType('animal')} />
+            動物・虫
+          </label>
+          {entityType === 'animal' && (
+            <>
+              <input
+                placeholder="種類（例: リス）"
+                value={animalSpecies}
+                onChange={(e) => setAnimalSpecies(e.target.value)}
+              />
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={observedConfirmed}
+                  onChange={(e) => setObservedConfirmed(e.target.checked)}
+                />
+                確認した（目撃・確認済み）
+              </label>
+            </>
+          )}
+        </fieldset>
+
+        {entityType === 'human' && (
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="gender">性別（任意）</label>
+              <select id="gender" value={gender} onChange={(e) => setGender(e.target.value)} disabled={hideGender}>
+                <option value="">未入力</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+                <option value="その他">その他</option>
+              </select>
+              <label className="checkbox">
+                <input type="checkbox" checked={hideGender} onChange={(e) => setHideGender(e.target.checked)} />
+                非表示
+              </label>
+            </div>
+            <div className="field">
+              <label htmlFor="age">年齢（任意）</label>
+              <input
+                id="age"
+                value={ageDisplay}
+                onChange={(e) => setAgeDisplay(e.target.value)}
+                placeholder="例: 20代前半"
+                disabled={hideAge}
+              />
+              <label className="checkbox">
+                <input type="checkbox" checked={hideAge} onChange={(e) => setHideAge(e.target.checked)} />
+                非表示
+              </label>
+            </div>
           </div>
-          <div className="field">
-            <label htmlFor="age">年齢（任意）</label>
+        )}
+
+        <div className="field">
+          <label htmlFor="smell">匂いの種類</label>
+          <select
+            id="smell"
+            value={smellType}
+            onChange={(e) => setSmellType(e.target.value as typeof SMELL_TYPES[number])}
+          >
+            {SMELL_TYPES.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          {smellType === SMELL_TYPE_OTHER && (
             <input
-              id="age"
-              value={ageDisplay}
-              onChange={(e) => setAgeDisplay(e.target.value)}
-              placeholder="例: 20代前半"
-              disabled={hideAge}
+              className="field-other"
+              value={smellTypeOther}
+              onChange={(e) => setSmellTypeOther(e.target.value)}
+              placeholder="匂いを自由記述（例: 湿った雑誌の匂い）"
+              required
             />
-            <label className="checkbox">
-              <input type="checkbox" checked={hideAge} onChange={(e) => setHideAge(e.target.checked)} />
-              非表示
-            </label>
+          )}
+        </div>
+
+        <fieldset className="fieldset">
+          <legend>匂いの強さ</legend>
+          <div className="strength-options">
+            {SMELL_STRENGTH_OPTIONS.map((opt) => (
+              <label key={opt.value} className="strength-option">
+                <input
+                  type="radio"
+                  name="smellStrength"
+                  checked={smellIntensity === opt.value}
+                  onChange={() => setSmellIntensity(opt.value)}
+                />
+                {opt.label}
+              </label>
+            ))}
           </div>
+          {smellIntensity === SMELL_INTENSITY_OTHER && (
+            <input
+              className="field-other"
+              value={smellIntensityOther}
+              onChange={(e) => setSmellIntensityOther(e.target.value)}
+              placeholder="強さを自由記述（例: 部屋中に広がった）"
+              required
+            />
+          )}
+        </fieldset>
+
+        <div className="field">
+          <label htmlFor="sound">音</label>
+          <select id="sound" value={soundPreset} onChange={(e) => setSoundPreset(e.target.value)}>
+            {SOUND_CATEGORIES.map((cat) => (
+              <optgroup key={cat} label={cat}>
+                {SOUND_OPTIONS.filter((s) => s.category === cat).map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          {soundPreset === SOUND_PRESET_OTHER ? (
+            <input
+              className="field-other"
+              value={soundOther}
+              onChange={(e) => setSoundOther(e.target.value)}
+              placeholder="音を自由記述（例: プゥン…）"
+              required
+            />
+          ) : (
+            <p className="hint">音: {soundText}</p>
+          )}
         </div>
-      )}
 
-      <div className="field">
-        <label htmlFor="smell">匂いの種類</label>
-        <select
-          id="smell"
-          value={smellType}
-          onChange={(e) => setSmellType(e.target.value as typeof SMELL_TYPES[number])}
-        >
-          {SMELL_TYPES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-        {smellType === SMELL_TYPE_OTHER && (
-          <input
-            className="field-other"
-            value={smellTypeOther}
-            onChange={(e) => setSmellTypeOther(e.target.value)}
-            placeholder="匂いを自由記述（例: 湿った雑誌の匂い）"
-            required
-          />
-        )}
-      </div>
-
-      <fieldset className="fieldset">
-        <legend>匂いの強さ</legend>
-        <div className="strength-options">
-          {SMELL_STRENGTH_OPTIONS.map((opt) => (
-            <label key={opt.value} className="strength-option">
-              <input
-                type="radio"
-                name="smellStrength"
-                checked={smellIntensity === opt.value}
-                onChange={() => setSmellIntensity(opt.value)}
-              />
-              {opt.label}
-            </label>
-          ))}
+        <div className="field">
+          <label htmlFor="busted">バレ度</label>
+          <select id="busted" value={bustedCount} onChange={(e) => setBustedCount(Number(e.target.value))}>
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>{n}人</option>
+            ))}
+            <option value={BUSTED_COUNT_OTHER}>その他（自由記述）</option>
+          </select>
+          {bustedCount === BUSTED_COUNT_OTHER && (
+            <input
+              className="field-other"
+              value={bustedOther}
+              onChange={(e) => setBustedOther(e.target.value)}
+              placeholder="バレ度を自由記述（例: 気配だけバレた）"
+              required
+            />
+          )}
         </div>
-        {smellIntensity === SMELL_INTENSITY_OTHER && (
-          <input
-            className="field-other"
-            value={smellIntensityOther}
-            onChange={(e) => setSmellIntensityOther(e.target.value)}
-            placeholder="強さを自由記述（例: 部屋中に広がった）"
-            required
-          />
-        )}
-      </fieldset>
 
-      <div className="field">
-        <label htmlFor="sound">音</label>
-        <select id="sound" value={soundPreset} onChange={(e) => setSoundPreset(e.target.value)}>
-          {SOUND_CATEGORIES.map((cat) => (
-            <optgroup key={cat} label={cat}>
-              {SOUND_OPTIONS.filter((s) => s.category === cat).map((s) => (
-                <option key={s.id} value={s.id}>{s.label}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        {soundPreset === SOUND_PRESET_OTHER ? (
-          <input
-            className="field-other"
-            value={soundOther}
-            onChange={(e) => setSoundOther(e.target.value)}
-            placeholder="音を自由記述（例: プゥン…）"
-            required
-          />
-        ) : (
-          <p className="hint">音: {soundText}</p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="busted">バレ度</label>
-        <select id="busted" value={bustedCount} onChange={(e) => setBustedCount(Number(e.target.value))}>
-          {[0, 1, 2, 3, 4, 5].map((n) => (
-            <option key={n} value={n}>{n}人</option>
-          ))}
-          <option value={BUSTED_COUNT_OTHER}>その他（自由記述）</option>
-        </select>
-        {bustedCount === BUSTED_COUNT_OTHER && (
-          <input
-            className="field-other"
-            value={bustedOther}
-            onChange={(e) => setBustedOther(e.target.value)}
-            placeholder="バレ度を自由記述（例: 気配だけバレた）"
-            required
-          />
-        )}
-      </div>
-
-      <fieldset className="fieldset">
-        <legend>戦術（任意）</legend>
-        <div className="tactic-cards">
-          {(Object.keys(TACTICS) as TacticId[]).map((id) => (
-            <label key={id} className={`tactic-card ${tactics.includes(id) ? 'selected' : ''}`}>
-              <input
-                type="checkbox"
-                checked={tactics.includes(id)}
-                onChange={() => toggleTactic(id)}
-              />
-              <span className="tactic-card-label">{TACTICS[id].label}</span>
-              <span className="tactic-card-desc">{TACTICS[id].description}</span>
-            </label>
-          ))}
-        </div>
-        {tactics.includes('other') && (
-          <input
-            className="field-other"
-            value={tacticsOther}
-            onChange={(e) => setTacticsOther(e.target.value)}
-            placeholder="戦術を自由記述（例: 通話中に一瞬ミュート）"
-            required
-          />
-        )}
-      </fieldset>
+        <fieldset className="fieldset">
+          <legend>戦術</legend>
+          <div className="tactic-cards">
+            {(Object.keys(TACTICS) as TacticId[]).map((id) => (
+              <label key={id} className={`tactic-card ${tactics.includes(id) ? 'selected' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={tactics.includes(id)}
+                  onChange={() => toggleTactic(id)}
+                />
+                <span className="tactic-card-label">{TACTICS[id].label}</span>
+                <span className="tactic-card-desc">{TACTICS[id].description}</span>
+              </label>
+            ))}
+          </div>
+          {tactics.includes('other') && (
+            <input
+              className="field-other"
+              value={tacticsOther}
+              onChange={(e) => setTacticsOther(e.target.value)}
+              placeholder="戦術を自由記述（例: 通話中に一瞬ミュート）"
+              required
+            />
+          )}
+        </fieldset>
+      </details>
 
       {mode === 'with_photo' && photoDataUrl && (
         <div className="field">

@@ -44,6 +44,126 @@
   line-height: 1.6;
 }
 
+.top-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.top-live {
+  max-width: 720px;
+  margin: 0 auto 2rem;
+  text-align: left;
+}
+
+.top-live-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.top-live-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #e65100;
+}
+
+.top-live-header p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6d4c41;
+}
+
+.top-live-error {
+  margin: 0 0 0.75rem;
+}
+
+.top-live .japan-map {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #ffe082;
+}
+
+.top-recent {
+  margin-top: 1rem;
+}
+
+.top-recent-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.top-recent-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #e65100;
+}
+
+.top-recent-header a {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f57f17;
+  text-decoration: none;
+}
+
+.top-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.top-recent-list li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas:
+    "badge nick place"
+    "badge food time";
+  gap: 0.15rem 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 253, 231, 0.9);
+  border: 1px solid #ffe082;
+  font-size: 0.85rem;
+  color: #5d4037;
+}
+
+.top-recent-list .badge-sm {
+  grid-area: badge;
+  align-self: center;
+}
+
+.top-recent-list strong {
+  grid-area: nick;
+}
+
+.top-recent-place {
+  grid-area: place;
+  color: #795548;
+  text-align: right;
+}
+
+.top-recent-food {
+  grid-area: food;
+  color: #6d4c41;
+}
+
+.top-recent-list time {
+  grid-area: time;
+  text-align: right;
+  color: #a1887f;
+  font-size: 0.78rem;
+}
+
 .top-nav {
   display: grid;
   gap: 1rem;

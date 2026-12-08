@@ -1,5 +1,15 @@
 import { Link } from 'react-router-dom'
-import { APP_NAME, FEATURE_PHOTO, FEATURE_AR, FEATURE_MAP, FEATURE_LOG_POST } from '../lib/constants'
+import { JapanMap } from '../components/JapanMap'
+import { useLogs } from '../hooks/useLogs'
+import {
+  APP_NAME,
+  FEATURE_AR,
+  FEATURE_LOG_POST,
+  FEATURE_MAP,
+  FEATURE_PHOTO,
+} from '../lib/constants'
+import { formatPlaceLabel } from '../lib/geocode'
+import { formatDateTime } from '../lib/geo'
 import './TopPage.css'
 
 const ENTRIES = [
@@ -12,6 +22,10 @@ const ENTRIES = [
 ] as const
 
 export function TopPage() {
+  const { logs, loading, error } = useLogs()
+  const recent = logs.slice(0, 6)
+  const userCount = logs.filter((log) => log.source === 'user').length
+
   return (
     <div className="top-page">
       <section className="top-hero">
@@ -23,6 +37,55 @@ export function TopPage() {
         <p className="top-sub">
           誰も求めていない。しかし放たれたのだ…
         </p>
+        <div className="top-hero-actions">
+          <Link to="/log/new" className="btn btn-primary">ログを残す</Link>
+          <Link to="/map" className="btn">全国マップを見る</Link>
+        </div>
+      </section>
+
+      <section className="top-live" aria-label="いまの地図">
+        <div className="top-live-header">
+          <h2>いまの全国マップ</h2>
+          <p>
+            {loading
+              ? '読み込み中…'
+              : error
+                ? '接続できません'
+                : `総ログ ${logs.length} 件（ユーザー ${userCount}）`}
+          </p>
+        </div>
+
+        {error ? (
+          <p className="error top-live-error">{error}</p>
+        ) : (
+          <JapanMap logs={logs} filter="all" height="280px" interactive={false} />
+        )}
+
+        <div className="top-recent">
+          <div className="top-recent-header">
+            <h3>最新ログ</h3>
+            <Link to="/map">すべて見る →</Link>
+          </div>
+          {loading && <p className="hint">読み込み中…</p>}
+          {!loading && !error && recent.length === 0 && (
+            <p className="hint">まだログがありません。最初の1件を残してみよう。</p>
+          )}
+          {!loading && recent.length > 0 && (
+            <ul className="top-recent-list">
+              {recent.map((log) => (
+                <li key={log.id}>
+                  <span className={`badge-sm badge-${log.source}`}>
+                    {log.source === 'ai' ? 'AI' : 'ユーザー'}
+                  </span>
+                  <strong>{log.nickname}</strong>
+                  <span className="top-recent-place">{formatPlaceLabel(log)}</span>
+                  <span className="top-recent-food">{log.mainComponent}</span>
+                  <time dateTime={log.loggedAt}>{formatDateTime(log.loggedAt)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <nav className="top-nav" aria-label="メイン機能">

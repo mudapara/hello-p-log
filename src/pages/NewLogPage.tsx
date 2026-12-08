@@ -7,7 +7,12 @@ import { FEATURE_LOG_POST, FEATURE_MAP } from '../lib/constants'
 import { saveLog } from '../lib/logStore'
 import { renderCompositeImage } from '../components/PhotoCanvas'
 import { formatPlaceLabel } from '../lib/geocode'
-import { shareLogPost } from '../lib/logShare'
+import {
+  buildXShareUrl,
+  copyShareText,
+  copySiteUrl,
+  shareLogPost,
+} from '../lib/logShare'
 import { CameraIcon } from '../components/CameraIcon'
 import { MistIcon } from '../components/MistIcon'
 import type { FartLog, PhotoOverlayLog } from '../types'
@@ -87,6 +92,25 @@ export function NewLogPage() {
     }
   }
 
+  const handleCopyShareText = async () => {
+    if (!sharePlace) return
+    try {
+      await copyShareText(sharePlace)
+      setShareMessage('シェア文言をコピーしました')
+    } catch {
+      setShareMessage('コピーに失敗しました')
+    }
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      await copySiteUrl()
+      setShareMessage('リンクをコピーしました')
+    } catch {
+      setShareMessage('コピーに失敗しました')
+    }
+  }
+
   if (successId) {
     return (
       <div className="new-log-page">
@@ -113,14 +137,32 @@ export function NewLogPage() {
               合成画像をダウンロード
             </a>
           )}
-          <button
-            type="button"
-            className="btn btn-primary share-log-btn"
-            onClick={() => void handleShareLog()}
-            disabled={!lastPostedLog || sharing}
-          >
-            {sharing ? '準備中…' : 'SNSでシェア（メタン情報画像付き）'}
-          </button>
+          <div className="share-actions">
+            <button
+              type="button"
+              className="btn btn-primary share-log-btn"
+              onClick={() => void handleShareLog()}
+              disabled={!lastPostedLog || sharing}
+            >
+              {sharing ? '準備中…' : 'SNSでシェア（画像付き）'}
+            </button>
+            {sharePlace && (
+              <a
+                className="btn share-log-btn"
+                href={buildXShareUrl(sharePlace)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Xでポスト
+              </a>
+            )}
+            <button type="button" className="btn share-log-btn" onClick={() => void handleCopyShareText()}>
+              文言をコピー
+            </button>
+            <button type="button" className="btn share-log-btn" onClick={() => void handleCopyLink()}>
+              リンクをコピー
+            </button>
+          </div>
           {shareMessage && <p className="share-message">{shareMessage}</p>}
           <div className="success-actions">
             <Link to="/map" className="btn">マップを見る</Link>
