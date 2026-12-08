@@ -18,6 +18,18 @@
   font-size: 1.1rem;
 }
 
+.map-fill-link {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e65100;
+  text-decoration: none;
+}
+
+.map-fill-link:hover {
+  text-decoration: underline;
+}
+
 .filters {
   display: flex;
   gap: 0.5rem;

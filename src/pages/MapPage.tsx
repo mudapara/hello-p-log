@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { JapanMap } from '../components/JapanMap'
 import { LogDetailModal } from '../components/LogDetailModal'
 import { useLogs } from '../hooks/useLogs'
 import { useAuth } from '../contexts/AuthContext'
 import { seedAiLogsIfEmpty } from '../lib/logStore'
 import { FEATURE_MAP } from '../lib/constants'
+import { buildPrefectureFill } from '../lib/prefectureFill'
 import { buildUserMistStyleMap } from '../lib/profileStore'
 import type { FartLog } from '../types'
 import './MapPage.css'
@@ -36,6 +38,7 @@ export function MapPage() {
 
   const aiCount = logs.filter((l) => l.source === 'ai').length
   const userCount = logs.filter((l) => l.source === 'user').length
+  const fillStats = useMemo(() => buildPrefectureFill(logs), [logs])
 
   return (
     <div className="map-page">
@@ -48,6 +51,13 @@ export function MapPage() {
         <span>総ログ: <strong>{logs.length}</strong></span>
         <span>AI: {aiCount}</span>
         <span>ユーザー: {userCount}</span>
+        <span>
+          うめつくし:{' '}
+          <strong>
+            {fillStats.filledCount}/{fillStats.total}
+          </strong>
+          <Link to="/ranking" className="map-fill-link">詳細</Link>
+        </span>
       </div>
 
       <div className="filters">

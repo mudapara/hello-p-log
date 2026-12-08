@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PrefectureFillCard } from '../components/PrefectureFillCard'
+import { fetchAllLogs } from '../lib/logStore'
+import { buildPrefectureFill, type PrefectureFillStats } from '../lib/prefectureFill'
 import { fetchPrefectureRanking, fetchUserRanking } from '../lib/profileStore'
 import { getTitleById } from '../lib/titles'
 import type { PrefectureRankingEntry, UserRankingEntry } from '../types'
@@ -8,17 +11,31 @@ import './RankingPage.css'
 export function RankingPage() {
   const [prefectureRanking, setPrefectureRanking] = useState<PrefectureRankingEntry[]>([])
   const [userRanking, setUserRanking] = useState<UserRankingEntry[]>([])
+  const [fillStats, setFillStats] = useState<PrefectureFillStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
-      const [prefs, users] = await Promise.all([
-        fetchPrefectureRanking(15),
-        fetchUserRanking(15),
-      ])
-      setPrefectureRanking(prefs)
-      setUserRanking(users)
-      setLoading(false)
+      setLoading(true)
+      setError(null)
+      try {
+        const [prefs, users, logs] = await Promise.all([
+          fetchPrefectureRanking(15),
+          fetchUserRanking(15),
+          fetchAllLogs(),
+        ])
+        setPrefectureRanking(prefs)
+        setUserRanking(users)
+        setFillStats(buildPrefectureFill(logs))
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'ランキングの取得に失敗しました')
+        setPrefectureRanking([])
+        setUserRanking([])
+        setFillStats(null)
+      } finally {
+        setLoading(false)
+      }
     })()
   }, [])
 
@@ -30,11 +47,18 @@ export function RankingPage() {
       </p>
 
       {loading && <p className="hint">集計中…</p>}
+      {error && <p className="error">{error}</p>}
+
+      {fillStats && !loading && (
+        <div className="ranking-fill">
+          <PrefectureFillCard stats={fillStats} emptyLimit={47} />
+        </div>
+      )}
 
       <section className="ranking-section">
         <h2>エリアランキング</h2>
-        <p className="section-desc">ユーザーログが多い都道府県トップ</p>
-        {prefectureRanking.length === 0 && !loading && (
+        <p className="section-desc">ユーザーログが多い都道府県トップ（AIは含みません）</p>
+        {prefectureRanking.length === 0 && !loading && !error && (
           <p className="hint">まだデータがありません</p>
         )}
         <ol className="ranking-list">

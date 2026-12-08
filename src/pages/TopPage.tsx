@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { JapanMap } from '../components/JapanMap'
+import { PrefectureFillCard } from '../components/PrefectureFillCard'
 import { useLogs } from '../hooks/useLogs'
 import {
   APP_NAME,
@@ -12,6 +13,7 @@ import {
 import { formatPlaceLabel } from '../lib/geocode'
 import { formatDateTime } from '../lib/geo'
 import { buildSiteXShareUrl, copySiteShareText } from '../lib/logShare'
+import { buildPrefectureFill } from '../lib/prefectureFill'
 import './TopPage.css'
 
 const ENTRIES = [
@@ -28,6 +30,7 @@ export function TopPage() {
   const [shareMessage, setShareMessage] = useState<string | null>(null)
   const recent = logs.slice(0, 6)
   const userCount = logs.filter((log) => log.source === 'user').length
+  const fillStats = useMemo(() => buildPrefectureFill(logs), [logs])
 
   const handleCopySiteShare = async () => {
     try {
@@ -110,6 +113,12 @@ export function TopPage() {
             </ul>
           )}
         </div>
+
+        {!loading && !error && (
+          <div className="top-fill">
+            <PrefectureFillCard stats={fillStats} compact emptyLimit={10} />
+          </div>
+        )}
       </section>
 
       <nav className="top-nav" aria-label="メイン機能">

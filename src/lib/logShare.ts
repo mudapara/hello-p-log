@@ -60,6 +60,21 @@ export function buildSiteShareText(): string {
   return `おならをした場所を地図に残すサイト『${APP_NAME}』\n#${SHARE_HASHTAG}\n${SITE_URL}`
 }
 
+/** 都道府県うめつくし進捗のシェア文言（ユーザー投稿のみ） */
+export function buildPrefectureFillShareText(stats: {
+  filledCount: number
+  emptyCount: number
+  total: number
+  empty: string[]
+}): string {
+  if (stats.emptyCount === 0) {
+    return `ユーザー投稿で全国${stats.total}都道府県をうめつくした！\n#${SHARE_HASHTAG}\n${SITE_URL}`
+  }
+  const sample = stats.empty.slice(0, 3).join('・')
+  const more = stats.emptyCount > 3 ? ` ほか` : ''
+  return `都道府県うめつくし ${stats.filledCount}/${stats.total}。まだ誰もこいてない県：${sample}${more}\nあなたの県、まだ空いてるかも #${SHARE_HASHTAG}\n${SITE_URL}`
+}
+
 export function buildSiteXShareUrl(): string {
   return buildXIntentUrl(buildSiteShareText())
 }
