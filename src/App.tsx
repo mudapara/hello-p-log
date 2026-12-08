@@ -12,11 +12,13 @@ import { ArPage } from './pages/ArPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 import { AdminPage } from './pages/AdminPage'
+import { DocumentMeta } from './components/DocumentMeta'
 import { SiteAnalytics } from './components/SiteAnalytics'
 
 export default function App() {
   return (
     <BrowserRouter>
+      <DocumentMeta />
       <SiteAnalytics />
       <Routes>
         <Route element={<Layout />}>
