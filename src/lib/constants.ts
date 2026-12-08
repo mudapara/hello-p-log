@@ -38,7 +38,7 @@ export const FEATURE_LOG_POST = {
 
 export const SITE_URL =
   (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://hello-p-log.vercel.app'
+  'https://www.hello-p-log.com'
 
 /** ログイン後のリダイレクト先（本番は常に公開URL） */
 export function getAuthRedirectUrl(path = '/my-logs'): string {

@@ -14,8 +14,9 @@ Google Cloud Console で OAuth クライアント ID / Secret を設定し、リ
 
 | 項目 | 値 |
 |------|-----|
-| Site URL | `https://hello-p-log.vercel.app` |
-| Redirect URLs | `https://hello-p-log.vercel.app/**` |
+| Site URL | `https://www.hello-p-log.com` |
+| Redirect URLs | `https://www.hello-p-log.com/**` |
+| | `https://hello-p-log.vercel.app/**` |
 | | `http://localhost:5173/**`（ローカル開発用） |
 
 ## Google ログインの公開範囲
